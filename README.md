@@ -109,17 +109,22 @@ python scripts/train_cnn.py --data data_expert_5000.npz --epochs 8 --batch-size 
 
 ## 第三步：评估胜率
 
-只用逻辑求解器：
+先跑一组无需模型的基线，确认脚本和依赖正常。从仓库根目录运行：
 
 ```bash
-python scripts/evaluate.py --games 200 --width 30 --height 16 --mines 99
+python scripts/evaluate.py --games 20 --width 9 --height 9 --mines 10 --seed 123
 ```
 
-逻辑求解器 + 训练模型：
+比较同一难度下的两种策略时，保持局数、棋盘大小、雷数、随机种子和枚举上限相同，只给第二条命令加模型。这里假设已用上文步骤生成 `model_expert.pt`：
 
 ```bash
-python scripts/evaluate.py --games 200 --width 30 --height 16 --mines 99 --model model_expert.pt
+python scripts/evaluate.py --games 200 --width 30 --height 16 --mines 99 --seed 123 --max-component-cells 20
+python scripts/evaluate.py --games 200 --width 30 --height 16 --mines 99 --seed 123 --max-component-cells 20 --model model_expert.pt
 ```
+
+- 相同的评估种子和棋盘参数会生成同一系列雷图，两种策略的后续走法可以不同。评估种子请与采集训练数据时的 `--seed` 分开，并在最终报告时用另一组未用于调参的种子复测。
+- `wins` 和 `win_rate` 分别是胜局数和胜率；`avg_steps`、`avg_guesses` 是对全部测试局（包括失败局）取的平均值。更少的步数可能是因为更早失败，不能单独用来判断策略更好。
+- 20 局用于检查流程，不适合据此宣称模型提升。记录种子、局数、模型文件和依赖版本，便于复跑。
 
 ## 参数建议
 
