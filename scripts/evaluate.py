@@ -114,6 +114,8 @@ def main() -> None:
     p.add_argument('--model', type=str, default=None)
     p.add_argument('--max-component-cells', type=int, default=20)
     args = p.parse_args()
+    if args.games < 1:
+        p.error('--games must be at least 1')
 
     device = None
     model = None
